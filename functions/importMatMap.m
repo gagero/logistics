@@ -6,8 +6,8 @@ function f = importMatMap(input_file, output_file)
 % default is "hungarymap.mat".
 % Returns a matfile handle.
 arguments
-    input_file string = "hungary-261014.osm.pbf"
-    output_file string = "hungarymap.mat"
+    input_file string = "/home/gaborbg/Desktop/Logistics/Group Project/binaries/hungary-261014.osm.pbf"
+    output_file string = "/home/gaborbg/Desktop/Logistics/Group Project/binaries/hungarymap.mat"
 end
 lines = readgeotable(input_file, "VariableNamingRule", "modify", "Layer", "lines");
 points = readgeotable(input_file, "VariableNamingRule", "modify", "Layer", "points");

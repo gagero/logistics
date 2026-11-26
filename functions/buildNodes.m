@@ -37,11 +37,12 @@ function [G, roads] = buildNodes(map, opts)
 	lat = vertcat(latC{:});
 	lon = vertcat(lonC{:});
 	clear latC lonC;
+%%
 	bad = isnan(lat) | isnan(lon);
 	seg = cumsum([true; (diff(way) ~= 0 | bad(1:end-1))]);
 	lat(bad) = [];  lon(bad) = [];  way(bad) = [];  seg(bad) = [];
 	key = int64(round((lat + 90)  * 1e7)) * int64(4e9) + int64(round((lon + 180) * 1e7));
-	[~, ~, vid] = unique(key);
+	[~, ~, vid] = unique(key); % no idea what this does
 	uses = accumarray(vid, 1);
 	newSeg = diff(seg) ~= 0;
 	isFirst = [true; newSeg];

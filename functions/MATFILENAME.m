@@ -4,5 +4,5 @@ function r = MATFILENAME
 arguments (Output)
     r
 end
-    r = "hungarymap.mat";
+    r = "/home/gaborbg/Desktop/Logistics/Group Project/binaries/hungarymap.mat";
 end
