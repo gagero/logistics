@@ -7,4 +7,5 @@
 [MAT binary of navgraph](https://drive.google.com/file/d/1Ew3pKEZlgdAIrziMgv_2fzLrswRvZ81l/view?usp=sharing)
 
 TODO: other_tags
-    motor_vehicle, cycleway?
+    motor_vehicle
+        good motor_vehicle=yes,designated

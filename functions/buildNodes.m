@@ -7,10 +7,14 @@ function [G, roads] = buildNodes(map, opts)
             "secondary_link", "tertiary", "tertiary_link", "trunk", "road"]
     end
     arguments (Output)
-        G {mustBeDigraphorNavGraph}
+        G digraph
         roads table
     end
     keptRows = ismember(map.lines.highway, opts.Classes);
+    % ???
+    mv = ismember(lower(tagValue(maps.lines.other_tags, "motor_vehicle")), ["yes", "designated"]);
+    keptRows = keptRows | mv;
+    % ---
 	roads = map.lines(keptRows, :);
 	hw = string(roads.highway);
 	tags = strings(height(roads), 1);
@@ -66,7 +70,7 @@ function [G, roads] = buildNodes(map, opts)
 	wy = way(kIdx(m));
 	ok = u ~= v; % drop self-loops
 	u = u(ok);  v = v(ok);  w = w(ok);  wy = wy(ok);
-	%% 6. Directed edges
+	%%\ 6. Directed edges
 	canF = ~bwdOnly(wy);                          % forward edge exists
 	canB = ~fwdOnly(wy);                          % reverse edge exists
 	s  = [u(canF);  v(canB)];
@@ -76,18 +80,12 @@ function [G, roads] = buildNodes(map, opts)
 	E = table([s t], W, WY, 'VariableNames', {'EndNodes','Weight','Way'});
 	N = table(lat(kIdx(firstOcc)), lon(kIdx(firstOcc)), 'VariableNames', {'Lat','Lon'});
 	G = digraph(E, N);
-	%% 7. Keep the largest strongly connected component
+	%%\ 7. Keep the largest strongly connected component
 	bins = conncomp(G, "Type", "strong");
 	[~, big] = max(accumarray(bins(:), 1));
 	G = subgraph(G, bins == big);
 end
-
-function mustBeDigraphorNavGraph(value)
-    if ~(isa(value, "digraph") || isa(value, "navGraph"))
-        error("Value is neither a digraph or a navGraph.");
-    end
-end
-
+%%
 function v = tagValue(tbl, tags, key)
 % value of an OSM tag: a table column if it exists, otherwise parsed from the
 % GDAL hstore string  "oneway"=>"yes","maxspeed"=>"50"
