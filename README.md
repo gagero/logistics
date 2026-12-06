@@ -1,11 +1,3 @@
-[MAT binary of raw map](https://drive.google.com/file/d/1Rxt5GcPQgaYz9UGhM_wqH-Sp19GhPzUl/view?usp=sharing)
-
-[MAT binary of graph](https://drive.google.com/file/d/1rRoCjzi10sOaza-WLY-Uy4ISuzz9RWJq/view?usp=sharing)
-
-[MAT binary of roads filtered from raw map](https://drive.google.com/file/d/1MDd1EwAOgi9Kky_8ggt8LxzrmxyrjhSB/view?usp=sharing)
-
-[MAT binary of navgraph](https://drive.google.com/file/d/1Ew3pKEZlgdAIrziMgv_2fzLrswRvZ81l/view?usp=sharing)
-
-TODO: other_tags
-    motor_vehicle
-        good motor_vehicle=yes,designated
+[Raw map](https://drive.google.com/file/d/1iq6Hf2xxlPSdI1jpxHdBETVq3pMFohV_/view?usp=sharing)
+[Combined MAT](https://drive.google.com/file/d/1vXbr_VlQTXWl9e_yqfjMc9grugPlmp_3/view?usp=sharing)
+[Route coordinates](https://docs.google.com/spreadsheets/d/1bqExq-BP4b9h_sr5igIiozZL7tgWOZ-V/edit?usp=sharing&ouid=113611032489266969743&rtpof=true&sd=true)

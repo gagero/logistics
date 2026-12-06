@@ -7,12 +7,19 @@ function gx = plotRoute(G, V, route, stopsLL, opts)
 %
 %   G        digraph from geotable2digraph
 %   V        vertex list [lat lon] (third output of geotable2digraph)
-%   route    struct from planRouteDigraph or planRouteNavGraph
-%   stopsLL  optional N-by-2 [lat lon] of the stops, drawn as markers
-%            (first = green, last = red, others = yellow)
+%   route    struct from planBestOrder, planBestOrderNavGraph, planRouteDigraph, ...
+%   stopsLL  optional N-by-2 [lat lon] of the stops in visiting order, drawn as
+%            markers (first = green, last = red, others = yellow)
 %
-%   Name-value options: Basemap ("streets"), Color, LineWidth, Title, Axes
-%   (existing geoaxes to draw into, for example to overlay two routes).
+%   Name-value options: Basemap ("streets"), Color, LineWidth, Title, Name
+%   (legend text, default route.Method) and Axes (existing geoaxes to draw into).
+%
+%   Overlaying routes: pass the returned axes to the next call. The zoom then
+%   grows to cover all routes and the title is kept unless you set Title.
+%
+%     gx = plotRoute(G, V, r1, stopsLL1(r1.Order,:), Color=[0.85 0.1 0.1], Name="Trip A");
+%          plotRoute(G, V, r2, stopsLL2(r2.Order,:), Axes=gx, Color=[0.1 0.3 0.85], Name="Trip B");
+%     legend(gx, "Location", "best")
  
 arguments
     G digraph
@@ -24,6 +31,7 @@ arguments
     opts.LineWidth (1,1) double = 2.5
     opts.Axes = []
     opts.Title (1,1) string = ""
+    opts.Name (1,1) string = ""
 end
  
 e = route.Edges;
@@ -41,11 +49,18 @@ if isempty(opts.Axes)
 else
     gx = opts.Axes;
 end
-geobasemap(gx, opts.Basemap)
+hadContent = ~isempty(gx.Children);          % something was drawn here before
+if ~hadContent
+    geobasemap(gx, opts.Basemap)
+end
 hold(gx, "on")
  
+name = opts.Name;
+if name == ""
+    name = route.Method;
+end
 geoplot(gx, routeLat, routeLon, "-", Color=opts.Color, LineWidth=opts.LineWidth, ...
-        DisplayName=route.Method)
+        DisplayName=name)
  
 if ~isempty(stopsLL)
     geoplot(gx, stopsLL(:,1), stopsLL(:,2), "o", MarkerFaceColor="y", MarkerEdgeColor="k", ...
@@ -56,16 +71,22 @@ if ~isempty(stopsLL)
             MarkerSize=12, HandleVisibility="off")
 end
  
-% zoom to the route with a margin
+% zoom to the route with a margin; when overlaying, grow the existing view
 padLat = max(0.05 * (max(routeLat) - min(routeLat)), 0.01);
 padLon = max(0.05 * (max(routeLon) - min(routeLon)), 0.01);
-geolimits(gx, [min(routeLat) - padLat, max(routeLat) + padLat], ...
-              [min(routeLon) - padLon, max(routeLon) + padLon])
+newLat = [min(routeLat) - padLat, max(routeLat) + padLat];
+newLon = [min(routeLon) - padLon, max(routeLon) + padLon];
+if hadContent
+    [oldLat, oldLon] = geolimits(gx);
+    newLat = [min(oldLat(1), newLat(1)), max(oldLat(2), newLat(2))];
+    newLon = [min(oldLon(1), newLon(1)), max(oldLon(2), newLon(2))];
+end
+geolimits(gx, newLat, newLon)
  
-if opts.Title == ""
-    title(gx, sprintf("%s: %.1f km", route.Method, route.Length_m / 1000))
-else
+if opts.Title ~= ""
     title(gx, opts.Title)
+elseif ~hadContent
+    title(gx, sprintf("%s: %.1f km", route.Method, route.Length_m / 1000))
 end
 hold(gx, "off")
 end
