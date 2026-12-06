@@ -1,13 +1,13 @@
-function [G, ng, roads, gt] = bootstrapGraph(doSave)
+function [G, ng, roads, V] = bootstrapGraph(doSave)
 arguments(Input)
-	doSave logical
+	doSave (1, 1) logical = false
 end
 
 arguments(Output)
 	G digraph
 	ng navGraph
 	roads table
-    gt table
+    V double
 end
 
 if ~isfile(MATFILENAME)
@@ -15,30 +15,32 @@ if ~isfile(MATFILENAME)
 elseif ~exist("handle", "var")
 	gt = load(MATFILENAME); % lines, points
 end
-if exist("points", "var") && exist("lines", "var")
-	gt.points = points;
+%if exist("points", "var") && exist("lines", "var")
+if exist("lines", "var")
+	%gt.points = points;
 	gt.lines = lines;
-	clear points lines;
-elseif exist("point", "var") || exist("lines", "var")
-	error("Parsing failed.");
+	%clear points lines;
+	clear lines;
+%elseif exist("point", "var") || exist("lines", "var")
+	%error("Parsing failed.");
 end
+%% 
 
-% keep?
-gt.points.highway(gt.points.highway == "Parkoló tábla") = "";
-gt.points.highway(gt.points.highway == "via_ferrata") = "";
+%gt.points.highway(gt.points.highway == "Parkoló tábla") = "";
+%gt.points.highway(gt.points.highway == "via_ferrata") = "";
 
-[G, roads] = buildNodes(gt);
+%tic
+[G, roads, V] = buildNodes(gt, KeepLargest=true);
+%toc
 
-% project to metres so the A* heuristic matches the edge weights
-zone = floor((mean(G.Nodes.Lon) + 180) / 6) + 1;
-proj = projcrs(32600 + zone); % UTM, northern hemisphere
-[x, y] = projfwd(proj, G.Nodes.Lat, G.Nodes.Lon);
-states = [x y];
-ng = navGraph(states, G.Edges.EndNodes, Weight=G.Edges.Weight);
+%ng = navGraph(states, E(keepE, :), Weight=W(keepE));
+%ng = navGraph(states, G.Edges.EndNodes, Weight=G.Edges.Weight);
 
 if doSave
 	save("/home/gaborbg/Desktop/Logistics/Group Project/binaries/digraph.mat", "G", "-v7.3");
-	save("/home/gaborbg/Desktop/Logistics/Group Project/binaries/navgraph.mat", "ng", "-v7.3"); %upload
+	%save("/home/gaborbg/Desktop/Logistics/Group Project/binaries/navgraph.mat", "ng", "-v7.3");
 	save("/home/gaborbg/Desktop/Logistics/Group Project/binaries/rawroads.mat", "roads", "-v7.3");
+	save("/home/gaborbg/Desktop/Logistics/Group Project/binaries/V.mat", "V", "-v7.3");
+	save("/home/gaborbg/Desktop/Logistics/Group Project/binaries/combined.mat", "G", "roads", "V", "-v7.3");
 end
 end
